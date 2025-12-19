@@ -1,3 +1,7 @@
+build/
+cocos2d/
+
+
 # Prerequisites
 *.d
 
