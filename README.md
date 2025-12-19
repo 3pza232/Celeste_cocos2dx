@@ -9,6 +9,7 @@ A Celeste remake using Cocos2d-x 4.0.
 - A version of Visual Studio with the C++ workload installed.
 
 ### Project Structure
+```
 Celeste_cocos2dx/
 ├── Classes/      # Game source code
 ├── Resources/    # Game assets (images, audio)
@@ -16,6 +17,7 @@ Celeste_cocos2dx/
 ├── proj.win32/   # Project files directory
 ├── CMakeLists.txt
 └── .cocos-project.json
+```
 
 ### Build & Run
 ```bash

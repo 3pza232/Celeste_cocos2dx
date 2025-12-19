@@ -8,7 +8,8 @@
   2.  将 Cocos2d-x 官方 `examples/` 目录中的整个 `cocos2d`（必要的库）文件夹，复制到 **本项目的根目录**，确保存在 `Celeste_cocos2dx/cocos2d/` 这个路径。
 - Visual Studio 某个版本及其 C++ 工作负载。
 
-
+### 项目结构
+```
 Celeste_cocos2dx/
 ├── Classes/      # 游戏源代码
 ├── Resources/    # 游戏资源（图片、音频）
@@ -16,8 +17,7 @@ Celeste_cocos2dx/
 ├── proj.win32/   # 工程文件目录
 ├── CMakeLists.txt
 └── .cocos-project.json
-
-
+```
 
 ### 构建与运行
 ```bash
