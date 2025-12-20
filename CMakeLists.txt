@@ -99,7 +99,7 @@ if(ANDROID)
   set(APP_NAME MyGame)
   list(APPEND GAME_SOURCE proj.android/app/jni/hellocpp/main.cpp)
 elseif(LINUX)
-  list(APPEND GAME_SOURCE proj.linux/main.cpp)
+  list(APPEND GAME_SOURCE proj.linux/main.cpp proj.linux/compatibility_shims.c)
 elseif(WINDOWS)
   list(APPEND GAME_HEADER proj.win32/main.h proj.win32/resource.h)
   list(APPEND GAME_SOURCE proj.win32/main.cpp proj.win32/game.rc
