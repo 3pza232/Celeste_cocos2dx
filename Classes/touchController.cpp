@@ -1,4 +1,4 @@
-#include "touchController.h"
+﻿#include "touchController.h"
 
 USING_NS_CC;
 

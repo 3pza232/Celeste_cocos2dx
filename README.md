@@ -26,6 +26,7 @@ Celeste_cocos2dx/
 ### Build & Run
 ```bash
 #### **Windows (Visual Studio)**
+** Windows Note **: Source files require UTF-8 with BOM encoding for proper compilation.
 mkdir build
 cd build
 # Generate project files using the Visual Studio version installed on your system.

@@ -291,9 +291,9 @@ void GameScene::loadPlayerAnimations() {
     cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/idle/idle_0.plist"); // 闲置动作1
     cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/idle/idle_1.plist"); // 闲置动作2
 
-    cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/move/Move.plist");        // 移动
-    cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/move/MoveTurn.plist");    // 转向
-    cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/crouch/crouch_00.plist"); // 蹲着
+    cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/move/Move.plist");           // 移动
+    cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/move/MoveTurn.plist");       // 转向
+    cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/crouch/crouch_00.plist");    // 蹲着
     cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/crouch/MoveToCrouch.plist"); // 蹲着移动
 
     // 跳跃

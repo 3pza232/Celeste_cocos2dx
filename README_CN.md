@@ -26,6 +26,7 @@ Celeste_cocos2dx/
 ### 编译与运行
 ```bash
 #### **Windows (Visual Studio)**
+** windows 系统注意 **: Windows 编译需要源文件使用 UTF-8 with BOM 编码
 mkdir build
 cd build
 # 使用您系统上安装的 Visual Studio 版本生成项目文件。
