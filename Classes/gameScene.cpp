@@ -31,14 +31,6 @@ Scene *GameScene::createScene() {
     return GameScene::create();
 }
 
-// Print useful error message instead of segfaulting when files are not there.
-static void problemLoading(const char *filename) {
-    printf("Error while loading: %s\n", filename);
-    printf("Depending on how you compiled you might have to add 'Resources/' in "
-           "front of filenames in "
-           "HelloWorldScene.cpp\n");
-}
-
 GameScene::~GameScene() {
     if (_keyboardListener) {
         Director::getInstance()->getEventDispatcher()->removeEventListener(_keyboardListener);
@@ -77,9 +69,7 @@ bool GameScene::init() {
 
     currentGameState = GameState::STARTMENU;
 
-
     helpFlag = false;
-
 
     // 游戏关卡
     gameLevel = 0;
@@ -125,12 +115,19 @@ bool GameScene::init() {
         _eventDispatcher->addEventListenerWithSceneGraphPriority(_keyboardListener, this);
     }
 
+    setupTouchController();
+
     this->scheduleUpdate();
 
     return true;
 }
 
 void GameScene::gameStateChange() {
+    // 在所有状态切换前，确保控制器不会被移除
+    if (_touchController) {
+        _touchController->retain();
+    }
+
     switch (currentGameState) {
         case GameState::STARTMENU:
             this->removeAllChildren();
@@ -162,6 +159,51 @@ void GameScene::gameStateChange() {
         default:
             break;
     }
+
+    // 在所有状态切换后，重新添加控制器
+    if (_touchController) {
+        this->addChild(_touchController, 999);
+        _touchController->release();
+    }
+}
+
+void GameScene::setupTouchController() {
+// 只在Android平台创建触摸控制器
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID)
+    _touchController = touchController::create();
+    if (_touchController) {
+        // 添加到场景，设置高z-order确保在最上面
+        this->addChild(_touchController, 999);
+
+        // 设置按键回调
+        _touchController->setKeyPressedCallback([this](cocos2d::EventKeyboard::KeyCode keyCode) {
+            // 首先，调用GameScene的键盘监听器（处理菜单、暂停等）
+            if (_keyboardListener && _keyboardListener->onKeyPressed) {
+                _keyboardListener->onKeyPressed(keyCode, nullptr);
+            }
+
+            // 其次，如果是在游戏状态且没有打开暂停菜单，直接调用Player的键盘处理
+            // 这是因为Player的onKeyPressed需要被调用才能处理移动、跳跃等
+            if (player && (currentGameState == GameState::CONTINUE || currentGameState == GameState::NEWGAME) &&
+                !isOpenPauseMenu) {
+                player->onKeyPressed(keyCode);
+            }
+        });
+
+        _touchController->setKeyReleasedCallback([this](cocos2d::EventKeyboard::KeyCode keyCode) {
+            // 首先，调用GameScene的键盘监听器
+            if (_keyboardListener && _keyboardListener->onKeyReleased) {
+                _keyboardListener->onKeyReleased(keyCode, nullptr);
+            }
+
+            // 其次，如果是在游戏状态且没有打开暂停菜单，直接调用Player的键盘释放处理
+            if (player && (currentGameState == GameState::CONTINUE || currentGameState == GameState::NEWGAME) &&
+                !isOpenPauseMenu) {
+                player->onKeyReleased(keyCode);
+            }
+        });
+    }
+#endif
 }
 
 void GameScene::update(float delta) {
@@ -171,6 +213,21 @@ void GameScene::update(float delta) {
             break;
         case GameState::NEWGAME:
         case GameState::CONTINUE:
+            if (_touchController) {
+                // 获取摄像机位置
+                auto camera = cocos2d::Camera::getDefaultCamera();
+                if (camera) {
+                    cocos2d::Vec2 cameraPos = camera->getPosition();
+                    auto visibleSize = cocos2d::Director::getInstance()->getVisibleSize();
+
+                    // 控制器放在屏幕左下角（相对摄像机）
+                    float controllerX = cameraPos.x - visibleSize.width / 2;
+                    float controllerY = cameraPos.y - visibleSize.height / 2;
+
+                    _touchController->setPosition(controllerX, controllerY);
+                }
+            }
+
             if (!isCurtaionAnimationFinish && curtainTimer == 0) {
                 playAnimation("black_0", 10, 0.06F, false, false);
             }
@@ -190,12 +247,28 @@ void GameScene::update(float delta) {
                             break;
                         case 1:
                             gameLevel = (gameLevel + 1) % 8;
-                        case 2:
+                        case 2: {
+                            // 保存虚拟控制器引用
+                            Node *savedController = nullptr;
+                            if (_touchController) {
+                                savedController = _touchController;
+                                savedController->retain();
+                                // 从父节点移除但不删除
+                                savedController->removeFromParent();
+                            }
+
                             this->removeAllChildren();
                             gameLevelScene(gameLevel, player);
+
+                            // 重新添加虚拟控制器
+                            if (savedController) {
+                                this->addChild(savedController, 999); // 重新添加到场景
+                                savedController->release();           // 释放之前retain的引用
+                            }
+
                             curtainSprite = nullptr; // 重要，不然清空后指向未知区域
                             isCurtaionAnimationFinish = false;
-                            break;
+                        } break;
                         case 3:
                             currentGameState = static_cast<GameState>(-1);
                             gameStateChange();
@@ -218,9 +291,9 @@ void GameScene::loadPlayerAnimations() {
     cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/idle/idle_0.plist"); // 闲置动作1
     cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/idle/idle_1.plist"); // 闲置动作2
 
-    cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/move/Move.plist");           // 移动
-    cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/move/MoveTurn.plist");       // 转向
-    cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/crouch/crouch_00.plist");    // 蹲着
+    cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/move/Move.plist");        // 移动
+    cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/move/MoveTurn.plist");    // 转向
+    cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/crouch/crouch_00.plist"); // 蹲着
     cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile("movement/crouch/MoveToCrouch.plist"); // 蹲着移动
 
     // 跳跃

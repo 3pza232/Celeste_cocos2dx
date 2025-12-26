@@ -61,6 +61,7 @@ list(
   Classes/gameScene.cpp
   Classes/startScene.cpp
   Classes/gameLevelManager.cpp
+  Classes/touchController.cpp
   Classes/keymaps.cpp
   Classes/pauseMenu.cpp
   Classes/player/player.cpp
@@ -82,6 +83,7 @@ list(
   GAME_HEADER
   Classes/AppDelegate.h
   Classes/gameScene.h
+  Classes/touchController.h
   Classes/player/player.h
   Classes/level/level_base.h
   Classes/level/level_00.h

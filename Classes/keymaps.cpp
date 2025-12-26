@@ -31,7 +31,17 @@ void GameScene::keymaps() {
                     }
                     case cocos2d::EventKeyboard::KeyCode::KEY_F1: {
                         if (!isOpenPauseMenu) {
+                            if (_touchController) {
+                                _touchController->retain();
+                            }
+
                             this->removeAllChildren();
+
+                            if (_touchController) {
+                                this->addChild(_touchController, 999);
+                                _touchController->release();
+                            }
+
                             gameLevel = (gameLevel + 1) % 8;
                             gameLevelScene(gameLevel, player);
                         }
@@ -63,7 +73,8 @@ void GameScene::keymaps() {
                                     pauseIconPosY = backGameTextPosY;
 
                                     // 存在 C:\Users\86136\AppData\Local
-                                    // std::string writablePath = cocos2d::FileUtils::getInstance()->getWritablePath();
+                                    // std::string writablePath =
+                                    // cocos2d::FileUtils::getInstance()->getWritablePath();
                                     // std::string savePath = writablePath + "gameLevel.txt";
                                     std::string savePath = "gameLevel.txt";
                                     std::fstream file_in(savePath, std::ios::out);

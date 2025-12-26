@@ -78,6 +78,10 @@ void GameScene::pauseScene() {
         this->removeChildByTag(103);
         this->removeChildByTag(104);
     }
+
+    if (_touchController) {
+        this->reorderChild(_touchController, 999);
+    }
 }
 
 void GameScene::updatePauseMenuIconPos() {

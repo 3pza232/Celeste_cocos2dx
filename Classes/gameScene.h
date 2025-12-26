@@ -29,11 +29,16 @@
 #include "cocos2d.h"
 #include "level/level_base.h"
 #include "player/player.h"
+#include "touchController.h"
+
+class touchController;
 
 enum class GameState { STARTMENU = -1, NEWGAME = 0, CONTINUE = 1, HELP = 2, QUIT = 3 };
 
 class GameScene : public cocos2d::Scene {
 private:
+    touchController *_touchController;
+
     ////////////////////// 开始界面相关资源 //////////////////////
     // 开始背景 (消耗6) | 最底层 (设置为-3)
     cocos2d::Texture2D *_Start_BG_Texture;
@@ -154,6 +159,8 @@ public:
 
     // a selector callback
     void menuCloseCallback(cocos2d::Ref *pSender);
+
+    void setupTouchController();
 
     // implement the "static create()" method manually
     CREATE_FUNC(GameScene);
